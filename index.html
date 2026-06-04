@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        *{
+            box-sizing:border-box;
+        }
+
+        body{
+            margin:0;
+            min-height:100vh;
+            font-family:"Segoe UI","Noto Sans TC",Arial,sans-serif;
+            color:#1f2937;
+            background:
+                radial-gradient(circle at top left,rgba(99,102,241,.16),transparent 32%),
+                linear-gradient(135deg,#f8fafc 0%,#eef2ff 45%,#f9fafb 100%);
+        }
+
+        button{
+            border:0;
+            border-radius:999px;
+            padding:10px 16px;
+            font-weight:700;
+            cursor:pointer;
+            color:#334155;
+            background:#ffffff;
+            box-shadow:0 8px 20px rgba(15,23,42,.08);
+            transition:.2s ease;
+        }
+
+        button:hover:not(:disabled){
+            transform:translateY(-2px);
+            color:#ffffff;
+            background:#4f46e5;
+            box-shadow:0 12px 26px rgba(79,70,229,.28);
+        }
+
+        button:disabled{
+            cursor:not-allowed;
+            opacity:.55;
+            box-shadow:none;
+        }
+
+        input{
+            width:100%;
+            border:1px solid #dbe3ef;
+            border-radius:14px;
+            padding:13px 14px;
+            outline:none;
+            font-size:15px;
+            background:#fff;
+            transition:.2s ease;
+        }
+
+        input:focus{
+            border-color:#6366f1;
+            box-shadow:0 0 0 4px rgba(99,102,241,.14);
+        }
+
+        #app{
+            width:min(1180px,calc(100% - 32px));
+            margin:0 auto;
+            padding:24px 0 50px;
+        }
+
+        .layout-section{
+            margin-bottom:24px;
+        }
+
+        .layout-section:first-child{
+            position:sticky;
+            top:16px;
+            z-index:20;
+            display:flex;
+            justify-content:center;
+            gap:12px;
+            padding:14px;
+            border:1px solid rgba(255,255,255,.7);
+            border-radius:24px;
+            background:rgba(255,255,255,.72);
+            backdrop-filter:blur(16px);
+            box-shadow:0 20px 45px rgba(15,23,42,.08);
+        }
+
+        .layout-section:first-child button{
+            min-width:96px;
+            text-transform:capitalize;
+        }
+
+        .layout-section:nth-child(2){
+            min-height:540px;
+        }
+
+        .hero-card{
+            position:relative;
+            overflow:hidden;
+            max-width:950px;
+            margin:0 auto;
+            border-radius:32px;
+            background:#fff;
+            box-shadow:0 30px 70px rgba(15,23,42,.16);
+        }
+
+        .hero-card img{
+            display:block;
+            width:100%;
+            height:430px;
+            object-fit:cover;
+            filter:saturate(1.08);
+        }
+
+        .hero-content{
+            position:absolute;
+            left:0;
+            right:0;
+            bottom:0;
+            padding:80px 34px 30px;
+            color:#fff;
+            background:linear-gradient(to top,rgba(15,23,42,.86),rgba(15,23,42,.12),transparent);
+        }
+
+        .hero-content h2{
+            margin:8px 0;
+            font-size:clamp(24px,4vw,46px);
+            letter-spacing:.5px;
+        }
+
+        .hero-content p{
+            margin:0;
+            font-size:18px;
+            color:#e5e7eb;
+        }
+
+        .hero-actions{
+            position:absolute;
+            top:50%;
+            left:18px;
+            right:18px;
+            display:flex;
+            justify-content:space-between;
+            transform:translateY(-50%);
+            pointer-events:none;
+        }
+
+        .hero-actions button{
+            width:46px;
+            height:46px;
+            padding:0;
+            font-size:22px;
+            color:#111827;
+            background:rgba(255,255,255,.88);
+            pointer-events:auto;
+        }
+
+        .dots{
+            position:absolute;
+            left:50%;
+            bottom:18px;
+            display:flex;
+            gap:8px;
+            transform:translateX(-50%);
+        }
+
+        .dots button{
+            min-width:auto;
+            width:36px;
+            height:10px;
+            padding:0;
+            font-size:0;
+            border-radius:999px;
+            background:rgba(255,255,255,.68);
+        }
+
+        .dots button:hover{
+            background:#818cf8;
+        }
+
+        .page-title{
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:space-between;
+            gap:14px;
+            margin:8px 0 22px;
+            padding:22px 26px;
+            border-radius:26px;
+            background:rgba(255,255,255,.82);
+            box-shadow:0 18px 42px rgba(15,23,42,.08);
+        }
+
+        .page-title h2{
+            margin:0;
+            font-size:20px;
+        }
+
+        .product-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+            gap:22px;
+        }
+
+        .product-card{
+            overflow:hidden;
+            border:1px solid rgba(226,232,240,.95);
+            border-radius:26px;
+            background:#fff;
+            box-shadow:0 18px 40px rgba(15,23,42,.08);
+            transition:.25s ease;
+        }
+
+        .product-card:hover{
+            transform:translateY(-6px);
+            box-shadow:0 28px 58px rgba(15,23,42,.14);
+        }
+
+        .product-card img{
+            display:block;
+            width:100%;
+            height:190px;
+            object-fit:cover;
+            background:#e5e7eb;
+        }
+
+        .product-info{
+            padding:18px;
+        }
+
+        .product-info h2{
+            margin:0 0 8px;
+            font-size:18px;
+        }
+
+        .price{
+            margin:0 0 16px;
+            color:#4f46e5;
+            font-size:22px;
+            font-weight:900;
+        }
+
+        .card-actions{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+        }
+
+        .card-actions button:first-child,
+        .edit-panel button:first-of-type{
+            color:#fff;
+            background:linear-gradient(135deg,#4f46e5,#7c3aed);
+        }
+
+        table{
+            width:100%;
+            overflow:hidden;
+            border-collapse:collapse;
+            border-radius:22px;
+            background:#fff;
+            box-shadow:0 20px 46px rgba(15,23,42,.09);
+        }
+
+        th,td{
+            padding:16px;
+            border-bottom:1px solid #eef2f7;
+            text-align:left;
+        }
+
+        thead th{
+            color:#475569;
+            background:#f8fafc;
+        }
+
+        tbody tr:hover{
+            background:#f8fafc;
+        }
+
+        .cart-total,
+        .empty-cart,
+        .edit-panel{
+            margin-top:20px;
+            padding:26px;
+            border-radius:28px;
+            background:rgba(255,255,255,.86);
+            box-shadow:0 20px 46px rgba(15,23,42,.08);
+        }
+
+        .cart-total h2,
+        .empty-cart h2{
+            margin:0 0 8px;
+        }
+
+        .total-price{
+            color:#4f46e5;
+            font-size:30px;
+            font-weight:900;
+        }
+
+        .edit-panel{
+            max-width:760px;
+            margin-inline:auto;
+        }
+
+        .form-grid{
+            display:grid;
+            gap:14px;
+            margin-bottom:16px;
+        }
+
+        .error-box{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            margin:14px 0;
+            padding:14px 16px;
+            border:1px solid #fecaca;
+            border-radius:18px;
+            color:#991b1b;
+            background:#fef2f2;
+        }
+
+        .edit-actions{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+            margin:16px 0 22px;
+        }
+
+        .history-box{
+            margin-top:22px;
+            padding-top:18px;
+            border-top:1px solid #e5e7eb;
+        }
+
+        .history-box h3,
+        .history-box h4{
+            margin:10px 0;
+        }
+
+        .history-list,
+        .timeline{
+            display:grid;
+            gap:10px;
+            margin:12px 0;
+            padding:0;
+            list-style:none;
+        }
+
+        .history-item,
+        .timeline li{
+            padding:12px 14px;
+            border-radius:16px;
+            background:#f8fafc;
+        }
+
+        .toast{
+            min-width:260px;
+            max-width:420px;
+            color:white;
+            padding:14px 18px;
+            margin:10px 0 10px auto;
+            border-radius:18px;
+            box-shadow:0 18px 40px rgba(15,23,42,.18);
+            animation:slideIn .25s ease;
+        }
+
+        .toast-success{
+            background:linear-gradient(135deg,#16a34a,#22c55e);
+        }
+
+        .toast-error{
+            background:linear-gradient(135deg,#dc2626,#f97316);
+        }
+
+        @keyframes slideIn{
+            from{
+                opacity:0;
+                transform:translateX(24px);
+            }
+            to{
+                opacity:1;
+                transform:translateX(0);
+            }
+        }
+
+        @media(max-width:640px){
+            #app{
+                width:min(100% - 20px,1180px);
+                padding-top:12px;
+            }
+
+            .layout-section:first-child{
+                top:8px;
+                justify-content:flex-start;
+                overflow-x:auto;
+            }
+
+            .hero-card img{
+                height:360px;
+            }
+
+            .page-title{
+                padding:18px;
+            }
+
+            table{
+                display:block;
+                overflow-x:auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script type="text/template" id="App">
+        <layout>
+            <template #header>
+                <button @click="target='home'">home</button>
+                <button @click="target='product'">product</button>
+                <button @click="target='cart'">cart</button>
+                <button @click="target='edit'">edit</button>
+            </template>
+            <template #main>
+                <component :is="target"></component>
+            </template>
+            <template #footer>
+                <toast></toast>
+            </template>
+        </layout>
+    </script>
+    <script type="text/template" id="layout">
+        <div class="layout-section" v-for="(opt,index) in option" :key="index">
+            <slot :name="opt.key"></slot>
+        </div>
+    </script>
+    <script type="text/template" id="home">
+        <card_pic></card_pic>
+    </script>
+    <script type="text/template" id="card_pic">
+        <div class="hero-card">
+            <img :src="slides_current.img">
+            <div class="hero-content">
+                <h2>{{slides_current.title}}</h2>
+                <p>{{slides_current.description}}</p>
+            </div>
+            <div class="hero-actions">
+                <button @click="pre">‹</button>
+                <button @click="next">›</button>
+            </div>
+            <div class="dots">
+                <button v-for="(opt,index) in slides" :key="opt.id" @click="goto(index)">{{opt.id}}</button>
+            </div>
+        </div>
+    </script>
+    <script type="text/template" id="product">
+        <div class="page-title">
+            <h2>商品數量：{{productCount}}</h2>
+            <h2>商品總價格：${{totalPrice}}</h2>
+        </div>
+        <div class="product-grid">
+            <card_product
+                v-for="item in products"
+                :key="item.id"
+                :item="item"
+            ></card_product>
+        </div>
+    </script>
+    <script type="text/template" id="card_product">
+        <div class="product-card">
+            <img :src="item.image">
+            <div class="product-info">
+                <h2>{{item.name}}</h2>
+                <p class="price">${{item.price}}</p>
+                <div class="card-actions">
+                    <button @click="buy">加入購物車</button>
+                    <button @click="editItem">編輯</button>
+                    <button @click="deleteItem">刪除</button>
+                </div>
+            </div>
+        </div>
+    </script>
+    <script type="text/template" id="toast">
+        <div v-for="msg in message" :key="msg.id" :class="['toast',msg.type==='success'?'toast-success':'toast-error']">
+            {{msg.text}}
+        </div>
+    </script>
+    <script type="text/template" id="cart">
+        <div v-if="cart.length!==0">
+            <table>
+                <thead>
+                    <tr>
+                        <th>name</th>
+                        <th>price</th>
+                        <th>qty</th>
+                        <th>option</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in cart" :key="item.id">
+                        <th>{{item.name}}</th>
+                        <th>{{item.price}}</th>
+                        <th>
+                            <button @click="updateQty(item,-1)">-</button>
+                            {{item.qty}}
+                            <button @click="updateQty(item,+1)">+</button>
+                        </th>
+                        <th><button @click="remove(item.id)">X</button></th>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="cart-total">
+                <h2>總金額</h2>
+                <div class="total-price">${{total}}</div>
+            </div>
+        </div>
+        <div class="empty-cart" v-else>
+            <h2>購物車空空如也</h2>
+            <button @click="target='product'">快去選購!</button>
+        </div>
+    </script>
+    <script type="text/template" id="edit">
+        <div class="edit-panel">
+            <div class="form-grid">
+                <input type="text" v-bind:value="name" @input="name=$event.target.value" placeholder="商品名稱">
+                <input type="number" v-model.number="price" placeholder="商品價格">
+                <input type="text" v-model="image" placeholder="商品圖片網址">
+            </div>
+            <div class="error-box" v-if="errorMessage">
+                {{ errorMessage }}
+                <button v-if="canRetry" @click="retryLastAction">
+                    Retry
+                </button>
+            </div>
+            <button v-if="editingItem===null" @click="additem" :disabled="isLoading">
+                {{ isLoading ? '新增中...' : '新增' }}
+            </button>
+            <div class="edit-actions" v-else>
+                <button @click="updateItem">儲存編輯</button>
+                <button @click="undoUpdateItem" :disabled="!canUndo">
+                    Undo Update
+                </button>
+                <button @click="redoLastActionItem" :disabled="!canRedo">
+                    Redo Update
+                </button>
+                <button @click="cancelEdit">取消編輯</button>
+            </div>
+            <div class="history-box">
+            <h3>History ({{ historyCount }})</h3>
+            <div class="history-item"
+                v-for="(action,index) in actionHistory"
+                :key="index"
+            >
+                {{ index }}
+                -
+                <button @click="travelTo(index)">{{ action.type }}</button>
+            </div>
+            <p>Undo Count: {{ undoCount }}</p>
+            <p>Redo Count: {{ redoCount }}</p>
+            <h4>Latest Action : {{ latestActionLabel }}</h4>
+            <ul class="timeline">
+                <li v-for="(action,index) in historyTimeline" :key="index">
+                    <div v-if="action.type==='update'">
+                        <div v-if="action.payload.before.name!==action.payload.after.name">
+                            名稱：
+                            {{ action.payload.before.name }}
+                            →
+                            {{ action.payload.after.name }}
+
+                        </div>
+                        <div v-if="action.payload.before.price!==action.payload.after.price">
+                            價格：
+                            {{ action.payload.before.price }}
+                            →
+                            {{ action.payload.after.price }}
+                        </div>
+                    </div>
+                    <div v-else>
+                        {{ index + 1 }}. {{ action.type }}
+                        (
+                            {{ new Date(action.timestamp).toLocaleTimeString() }}
+                        ) 
+                        - {{ action.payload.item.name }}
+                    </div>
+                </li>
+            </ul>
+            </div>
+        </div>
+    </script>
+
+    <script>
+        let {ref,computed,provide,inject,onMounted,onUnmounted}=Vue;
+
+        let definePinia=(setup)=>{
+            let store;
+            return()=>{
+                if(!store)
+                    store=setup();
+                return store;
+            };
+        };
+
+        let use_slides_store=definePinia(()=>{
+            const slides=ref([
+                    { 
+                        id: 's1', 
+                        title: '春季新品上市', 
+                        description: '打造極致、高效的工作桌面', 
+                        img: 'https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=1200&q=80' 
+                    },
+                    { 
+                        id: 's2', 
+                        title: '期間限定優惠', 
+                        description: '指定商品滿額享九折，加碼免運', 
+                        img: 'https://images.unsplash.com/photo-1531297172864-822d1fe42045?w=1200&q=80' 
+                    },
+                    { 
+                        id: 's3',
+                        title: '提升你的生產力', 
+                        description: '專業級電競與辦公周邊配備', 
+                        img: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=1200&q=80' 
+                    }
+            ]);
+            let timer=null;
+            let index=ref(0);
+            let slides_current=computed(()=>{
+                return slides.value[index.value];
+            });
+            let next=()=>{
+                if(index.value===slides.value.length-1)
+                    index.value=0;
+                else
+                    index.value++;
+            };
+            let pre=()=>{
+                if(index.value===0)
+                    index.value=slides.value.length-1;
+                else
+                    index.value--;
+            };
+            let goto=(i)=>{
+                index.value=i;
+            };
+            onMounted(()=>{
+                timer=setInterval(()=>{
+                    next();
+                },3000);
+            });
+            onUnmounted(()=>{
+                clearInterval(timer);
+            });
+            return{
+                slides,
+                slides_current,
+                pre,
+                next,
+                goto,
+            }
+        });
+
+        let use_show_toast_store=definePinia(()=>{
+            let message=ref([]);
+            let show_toast=(msg,type="success")=>{
+                let id=Date.now();
+                message.value.push({
+                    id,
+                    text:msg,
+                    type
+                });
+                setTimeout(()=>{
+                    let num=id;
+                    message.value=message.value.filter((e)=>{
+                        return e.id!==num;
+                    })
+                },3000);
+            };
+            return{
+                message,
+                show_toast,
+            }
+        });
+
+        let use_product_data_store=definePinia(()=>{
+
+            let history = useHistory();
+            //history state
+            let actionHistory = history.actionHistory;
+            let historyIndex = history.historyIndex;
+
+            //history getters
+            let historyCount=history.historyCount;
+            let historyTimeline=history.historyTimeline;
+            let undoCount=history.undoCount;
+            let redoCount=history.redoCount;
+            let canUndo=history.canUndo;
+            let canRedo=history.canRedo;
+
+            // retry state
+            let lastAction = ref(null);
+            // state
+            let isLoading = ref(false);
+            let errorMessage = ref("");
+            const products = ref([
+                { id: 1, name: '人體工學機械鍵盤', price: 3200, image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?w=600&q=80' },
+                { id: 2, name: '無線降噪耳機', price: 5400, image: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=600&q=80' },
+                { id: 3, name: '27吋 4K 專業螢幕', price: 12500, image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&q=80' },
+                { id: 4, name: '記憶棉護腕滑鼠墊', price: 450, image: 'https://images.unsplash.com/photo-1615663245857-ac1eeb536fb8?w=600&q=80' }
+            ]);
+            let name=ref("");
+            let price=ref(null);
+            let image=ref("https://images.unsplash.com/photo-1595225476474-87563907a212?w=600&q=80");
+            let id=5;
+            let editingItem = ref(null);
+            let defaultImage ="https://images.unsplash.com/photo-1595225476474-87563907a212?w=600&q=80";
+
+            //getters
+            let productCount = computed(()=>{
+                return products.value.length;
+            });
+            let totalPrice=computed(()=>{
+                return products.value.reduce((c,e)=>{
+                    return c+e.price;
+                },0);
+            });
+            let latestActionType = computed(()=>{
+                return actionHistory.value.at(-1)?.type ?? "none";
+            });
+            let canRetry = computed(()=>{
+                return (lastAction.value !== null
+                        &&
+                        !isLoading.value
+                    )
+            });
+            let latestActionLabel=computed(()=>{
+                let map={
+                    add:"新增",
+                    update:"編輯",
+                    delete:"刪除"
+                };
+                return map[latestActionType.value]??"無"
+            });
+
+            
+            
+            // helpers
+            let resetForm=()=>{
+                name.value = "";
+                price.value = null;
+                image.value=defaultImage;
+                errorMessage.value="";
+            }
+            let validateProduct=()=>{
+                if(!name.value.trim())
+                {
+                    return {
+                        success:false,
+                        message:"商品名稱不可空白"
+                    };
+                }
+                if(!price.value || price.value<=0)
+                {
+                    return{
+                        success:false,
+                        message:"商品價格必須大於 0"
+                    }
+                };
+                let hasProduct=products.value.find((e)=>{
+                    return e.name===name.value.trim() && e.id!==editingItem.value?.id;
+                });
+                if(hasProduct)
+                {
+                    return{
+                        success:false,
+                        message:"商品名稱不可重複"
+                    }
+                }
+                return{
+                    success:true,
+                }
+            };
+
+            // actions
+            let deleteItem=(id)=>{
+                let target=products.value.find((e)=>{
+                    return e.id===id;
+                });
+                if(!target)
+                {
+                    return{
+                        success:false,
+                        message:"商品不存在"
+                    }
+                };
+                lastAction.value = {
+                    type:"delete",
+                    timestamp: Date.now(),
+                    payload:{
+                        item:target
+                    }
+                };
+                actionHistory.value.push(lastAction.value);
+                historyIndex.value = actionHistory.value.length - 1;
+                products.value=products.value.filter((e)=>{
+                    return e.id!==id;
+                });
+
+                if(id===editingItem.value?.id)
+                {
+                    cancelEdit();
+                }
+                return{
+                    success:true,
+                    message:`已刪除[${target.name}]`
+                }
+            }
+            let additem=async()=>{
+                lastAction.value = {
+                    type:"add",
+                    timestamp: Date.now(),
+                    payload:{
+                        input:{
+                            name:name.value.trim(),
+                            price:price.value,
+                            image:image.value
+                        },
+                        item:null
+                    }
+                };
+                let validateResult=validateProduct();
+                if(!validateResult.success){
+                    return validateResult;
+                };
+                isLoading.value=true;
+                try{
+                    await new Promise((resolve)=>{
+                        setTimeout(resolve,2000);
+                    });
+                    if(Math.random()<0.5)
+                    {
+                        errorMessage.value="伺服器忙碌中";
+
+                        return{
+                            success:false,
+                            message:errorMessage.value
+                        };
+                    }
+                    errorMessage.value="";
+                    let obj={
+                        name:name.value.trim(),
+                        price:price.value,
+                        image:image.value,
+                        id:id++
+                    };
+                    products.value.push(obj);
+                    lastAction.value.payload.item=obj;
+                    actionHistory.value.push(lastAction.value);
+                    historyIndex.value = actionHistory.value.length - 1;
+                    resetForm();
+                    return {
+                        success:true,
+                        data:obj,
+                        message:`已將[${obj.name}]加入購物清單!`
+                    };
+                }finally{
+                    isLoading.value=false;
+                }
+            };
+            let editItem=(item)=>{
+                editingItem.value=item;
+                name.value = item.name;
+                price.value = item.price;
+                image.value = item.image;
+            };
+            let updateItem=()=>{
+                if(!editingItem.value)
+                {
+                    return{
+                        success:false,
+                        message:"目前沒有正在編輯的商品"
+                    };
+                };
+                let validateResult=validateProduct();
+                if(!validateResult.success)
+                    return validateResult;
+                let before = {
+                    ...editingItem.value
+                };
+                editingItem.value.name=name.value.trim();
+                editingItem.value.price = price.value;
+                editingItem.value.image = image.value;
+                let after = {
+                    ...editingItem.value
+                };
+                let hasChanged =
+                before.name !== after.name
+                ||
+                before.price !== after.price
+                ||
+                before.image !== after.image;
+                if(!hasChanged)
+                {
+                    return{
+                        success:false,
+                        message:"商品資料未變更"
+                    };
+                }
+                lastAction.value = {
+                    type:"update",
+                    timestamp: Date.now(),
+                    payload:{
+                        before,
+                        after
+                    }
+                };
+                actionHistory.value.push(lastAction.value);
+                historyIndex.value = actionHistory.value.length - 1;
+
+                let updatedName=editingItem.value.name;
+
+                editingItem.value = null;
+                resetForm();
+
+                return{
+                    success:true,
+                    message:`已更新[${updatedName}]商品資料!`
+                }
+            };
+            let cancelEdit=()=>{
+                editingItem.value = null;
+
+                resetForm();
+                return {
+                    success:true,
+                    message:"已取消編輯"
+                };
+            };
+
+            // retry actions
+            let retryLastAction=async ()=>{
+                if(!lastAction.value)
+                {
+                    return{
+                        success:false,
+                        message:"沒有可重試的操作"
+                    };
+                }
+                if(lastAction.value.type==="add")
+                {
+                    let payload = lastAction.value.payload;
+                    let input = payload.input;
+
+                    name.value = input.name;
+                    price.value = input.price;
+                    image.value = input.image;
+                    errorMessage.value="";
+                    return await additem();
+                }
+                else if(lastAction.value.type==="update")
+                {
+                    let payload = lastAction.value.payload;
+                    let item = payload.after;
+                    let before = payload.before;
+
+                    let target=products.value.find((e)=>{
+                        return e.id===item.id;
+                    });
+                    if(!target)
+                        return;
+
+                    editingItem.value = target;
+                    name.value = item.name;
+                    price.value = item.price;
+                    image.value = item.image;
+                    errorMessage.value="";
+                    return await updateItem();
+                }
+                else if(lastAction.value.type==="delete")
+                {
+                    let payload = lastAction.value.payload;
+                    let item=payload.item;
+                    let hasProduct=products.value.find((e)=>{
+                        return e.id===item.id;
+                    })
+                    if(hasProduct)
+                        return;
+                    products.value.push(item);
+                    return {
+                        success:true,
+                        message:`已復原[${item.name}]商品`
+                    };
+                }
+            };
+
+
+            //history action
+            let undoUpdate=(payload)=>{
+                let target=products.value.find((e)=>{
+                    return e.id===payload.before.id
+                });
+                if(!target){
+                    return{
+                        success:false,
+                        message:"找不到要復原的商品"
+                    };
+                }
+                target.name = payload.before.name;
+                target.price = payload.before.price;
+                target.image = payload.before.image;
+                return{
+                    success:true,
+                    message:"已復原商品資料"
+                };
+            };
+            let undoAdd=(payload)=>{
+                let target=products.value.find((e)=>{
+                    return e.id===payload.item.id;
+                })
+                if(!target)
+                {
+                    return{
+                        success:false,
+                        message:"找不到要復原的商品"
+                    }
+                }
+                products.value=products.value.filter((e)=>{
+                    return e.id!==target.id;
+                })
+                return{
+                    success:true,
+                    message:"已復原商品資料"
+                }
+            };
+            let undoDelete=(payload)=>{
+                let item=payload.item;
+                if(!item)
+                {
+                    return{
+                        success:false,
+                        message:"找不到要復原的商品"
+                    }
+                }
+                products.value.push(item);
+                return{
+                    success:true,
+                    message:"已復原商品資料"
+                }
+            };
+            let redoUpdate=(payload)=>{
+                let target=products.value.find((e)=>{
+                    return e.id===payload.after.id;
+                });
+                if(!target)
+                {
+                    return{
+                        success:false,
+                        message:"找不到要重做的商品"
+                    };
+                }
+                target.name=payload.after.name;
+                target.price=payload.after.price;
+                target.image=payload.after.image;
+                return{
+                    success:true,
+                    message:"已重新套用商品資料"
+                };
+            };
+            let redoAdd=(payload)=>{
+                let item=payload.item;
+                if(!item){
+                    return{
+                        success:false,
+                        message:"找不到要新增的商品"
+                    };
+                }
+                products.value.push(item);
+                return{
+                    success:true,
+                    message:"已重新套用商品資料"
+                }
+            };
+            let redoDelete=(payload)=>{
+                let item=payload.item;
+                if(!item){
+                    return{
+                        success:false,
+                        message:"找不到要刪除的商品"
+                    };
+                };
+                products.value=products.value.filter((e)=>{
+                    return e.id!==item.id;
+                });
+                return{
+                    success:true,
+                    message:"已重新刪除商品資料"
+                }
+            };
+            history.registerHandler(
+                "add",
+                {
+                    undo:undoAdd,
+                    redo:redoAdd
+                }
+            );
+            history.registerHandler(
+                "update",
+                {
+                    undo:undoUpdate,
+                    redo:redoUpdate
+                }
+            );
+            history.registerHandler(
+                "delete",
+                {
+                    undo:undoDelete,
+                    redo:redoDelete
+                }
+            );
+            
+            let executeAction=history.executeAction;
+
+            //undo action
+            let undoLastAction=history.undoLastAction;
+
+            //redo action
+            let redoLastAction=history.redoLastAction;
+
+            let travelTo=(targetIndex)=>{
+                if(
+                    targetIndex<0
+                    ||
+                    targetIndex>=actionHistory.value.length
+                )
+                {
+                    return{
+                        success:false,
+                        message:"目標索引不存在"
+                    };
+                }
+                if(targetIndex===historyIndex.value)
+                    return;
+                else if(targetIndex>historyIndex.value)
+                {
+                    let step=targetIndex-historyIndex.value;
+                    for(let i=0;i<step;i++)
+                        redoLastAction();
+                }
+                else
+                {
+                    let step=historyIndex.value-targetIndex;
+                    for(let i=0;i<step;i++)
+                        undoLastAction();
+                }
+            };
+            return{
+                //retry states
+                lastAction,
+                actionHistory,
+                //states
+                isLoading,
+                errorMessage,
+                editingItem,
+                products,
+                name,
+                price,
+                image,
+
+                //getters
+                productCount,
+                totalPrice,
+                historyCount,
+                latestActionType,
+                canRetry,
+                latestActionLabel,
+                historyTimeline,
+                undoCount,
+                redoCount,
+                canUndo,
+                canRedo,
+
+                //actions
+                additem,
+                editItem,
+                updateItem,
+                cancelEdit,
+                deleteItem,
+                retryLastAction,
+                undoLastAction,
+                redoLastAction,
+                travelTo,
+
+                
+            }
+        });
+
+        let use_cart_store=definePinia(()=>{
+            let cart=ref([]);
+            let buy=(item)=>{
+                let target=cart.value.find((e)=>{
+                    return e.id===item.id;
+                });
+                if(target)
+                    target.qty++;
+                else
+                {
+                    target={
+                        ...item,
+                        qty:1
+                    };
+                    cart.value.push(target);
+                }
+                return {
+                    success:true,
+                    data:target,
+                    message:`已將[${target.name}]加入購物車!`
+                };
+            };
+            let remove=(id)=>{
+                let target=cart.value.find((e)=>{
+                    return e.id===id;
+                });
+                if(target)
+                {
+                    cart.value=cart.value.filter((e)=>{
+                        return e.id!==id;
+                    });
+                    return{
+                        success:true,
+                        data:target,
+                        message:`已將[${target.name}]從購物車移除`
+                    };
+                };
+                return{
+                    success:false,
+                    message:"購物車商品不存在"
+                };
+            }
+            let updateQty=(item,opt)=>{
+                let newqty=item.qty+opt;
+                if(newqty>0)
+                    item.qty=newqty;
+                else
+                    remove(item.id);
+            };
+            let total=computed(()=>{
+                return cart.value.reduce((c,e)=>{
+                    return c+(e.qty*e.price);
+                },0);
+            });
+            return{
+                cart,
+                total,
+                buy,
+                remove,
+                updateQty
+            }
+        });
+
+        let useConfirm=()=>{
+            let confirmAction=(message)=>{
+                return confirm(message);
+            };
+
+            return{
+                confirmAction
+            };
+        };
+
+        let useMessageHandler=()=>{
+            let show_toast_store = use_show_toast_store();
+            let handleMessage=(result)=>{
+                show_toast_store.show_toast(result.message,result.success?"success":"error");
+            };
+             return{
+                message:show_toast_store.message,
+                handleMessage
+            };
+        };
+
+        let useHistory=()=>{
+            //state
+            let actionHistory = ref([]);
+            let historyIndex = ref(-1);
+    
+            //history getters
+            let historyCount = computed(()=>{
+                return actionHistory.value.length;
+            });
+            let historyTimeline = computed(()=>{
+                return [...actionHistory.value].reverse();
+            });
+            let undoCount = computed(()=>{
+                return historyIndex.value + 1;
+            });
+            let redoCount = computed(()=>{
+                return actionHistory.value.length - 1 - historyIndex.value;
+            });
+            let canUndo = computed(()=>{
+                return historyIndex.value >= 0;
+            });
+
+            let canRedo = computed(()=>{
+                return historyIndex.value <
+                    actionHistory.value.length - 1;
+            });
+
+            //actions
+            let undoLastAction=()=>{
+                if(historyIndex.value < 0)
+                {
+                    return{
+                        success:false,
+                        message:"已經沒有可復原的操作"
+                    };
+                }
+
+                let action=
+                    actionHistory.value[historyIndex.value];
+
+                historyIndex.value--;
+
+                return executeAction(
+                    action,
+                    "undo"
+                );
+            };
+            let redoLastAction=()=>{
+                if(redoCount.value <= 0)
+                {
+                    return{
+                        success:false,
+                        message:"已經沒有可重做的操作"
+                    };
+                }
+                historyIndex.value++;
+                let action=actionHistory.value[historyIndex.value];
+                return executeAction(action,"redo");
+            };
+
+            let handlers = new Map();
+
+            let registerHandler=(type,handler)=>{
+                handlers.set(type,handler);
+            };
+
+            let getHandler=(type)=>{
+                return handlers.get(type);
+            };
+
+            let executeAction=(action,mode)=>{
+                let payload = action.payload;
+
+                if(!payload)
+                {
+                    return{
+                        success:false,
+                        message:"目前沒有可復原的操作"
+                    };
+                }
+
+                let handler = getHandler(action.type);
+
+                if(!handler)
+                {
+                    return{
+                        success:false,
+                        message:`不支援的操作類型:${action.type}`
+                    };
+                }
+
+                return handler[mode](payload);
+            };
+
+            return{
+                //state
+                actionHistory,
+                historyIndex,
+
+                //getters
+                historyCount,
+                historyTimeline,
+                undoCount,
+                redoCount,
+                canUndo,
+                canRedo,
+                
+                //action
+                undoLastAction,
+                redoLastAction,
+                registerHandler,
+                getHandler,
+                executeAction
+            };
+        };
+
+
+        let useCart=()=>{
+            let cart_store=use_cart_store();
+
+            let buyItem=(item)=>{
+                return cart_store.buy(item);
+            };
+
+            let removeItem=(id)=>{
+                return cart_store.remove(id);
+            };
+            let updateQty=(item,opt)=>{
+                return cart_store.updateQty(item,opt);
+            }
+
+            return{
+                buyItem,
+                removeItem,
+                cart:cart_store.cart,
+                total:cart_store.total,
+                updateQty,
+            };
+        };
+
+        let useProduct=()=>{
+            let product_data_store=use_product_data_store();
+
+            let cancelEditItem=()=>{
+                return product_data_store.cancelEdit();
+            };
+
+            let add_item=()=>{
+                return product_data_store.additem(); 
+            };
+            let update_item=()=>{
+                return product_data_store.updateItem();
+            };
+
+            let edit_Item=(item)=>{
+                product_data_store.editItem(item);
+            };
+
+            let delete_Item=(id)=>{
+                return product_data_store.deleteItem(id);
+            };
+
+            let retry_last_action=()=>{
+                return product_data_store.retryLastAction();
+            };
+            let undoLastAction=()=>{
+                return product_data_store.undoLastAction();
+            };
+            let redoLastAction=()=>{
+                return product_data_store.redoLastAction();
+            };
+            let travelTo=(targetIndex)=>{
+                return product_data_store.travelTo(targetIndex);
+            }
+
+            return{
+                canUndo:product_data_store.canUndo,
+                canRedo:product_data_store.canRedo,
+                redoCount:product_data_store.redoCount,
+                undoCount:product_data_store.undoCount,
+                historyTimeline:product_data_store.historyTimeline,
+                latestActionLabel:product_data_store.latestActionLabel,
+                canRetry:product_data_store.canRetry,
+                lastAction:product_data_store.lastAction,
+                actionHistory:product_data_store.actionHistory,
+                historyCount:product_data_store.historyCount,
+                latestActionType:product_data_store.latestActionType,
+                isLoading:product_data_store.isLoading,
+                errorMessage: product_data_store.errorMessage,
+                name:product_data_store.name,
+                price:product_data_store.price,
+                image:product_data_store.image,
+                products:product_data_store.products,
+                productCount:product_data_store.productCount,
+                totalPrice:product_data_store.totalPrice,
+                editingItem:product_data_store.editingItem,
+                cancelEditItem,
+                add_item,
+                update_item,
+                edit_Item,
+                delete_Item,
+                retry_last_action,
+                undoLastAction,
+                redoLastAction,
+                travelTo
+            }
+        };
+
+        let useSlides=()=>{
+            let slides_store=use_slides_store();
+
+            return{
+                slides:slides_store.slides,
+                slides_current:slides_store.slides_current,
+                next:slides_store.next,
+                pre:slides_store.pre,
+                goto:slides_store.goto,
+            }
+        }
+
+
+
+        let card_pic={
+            template:"#card_pic",
+            setup()
+            {
+                let {slides,slides_current,next,pre,goto,}=useSlides();
+                return{
+                    slides,
+                    slides_current,
+                    next,
+                    pre,
+                    goto,
+                }
+            }
+        };
+
+        let card_product={
+            template:"#card_product",
+            props:{item:{type:Object}},
+            setup(props,{emit})
+            {
+                let {buyItem}=useCart();
+                let {edit_Item,delete_Item}=useProduct();
+                let { confirmAction } = useConfirm();
+                let {handleMessage}=useMessageHandler();
+                let pageTarget = inject("target");
+                let buy=()=>{
+                    let result=buyItem(props.item);
+                    if(result)
+                        handleMessage(result);
+                };
+                let deleteItem=()=>{
+                    let check = confirmAction(`確定刪除[${props.item.name}]嗎？`);
+                    if(!check)
+                        return;
+                    let result=delete_Item(props.item.id);
+                    if(result)
+                        handleMessage(result);
+                };
+                let editItem=()=>{
+                    edit_Item(props.item);
+                    pageTarget.value="edit";
+                }
+                return{
+                    buy,
+                    editItem,
+                    deleteItem,
+                }
+            }
+        };
+
+        let edit={
+            template:"#edit",
+            setup()
+            {
+                let {handleMessage}=useMessageHandler();
+                let {cancelEditItem,add_item,update_item,name,price,image,editingItem,isLoading,errorMessage,lastAction,retry_last_action,
+                    actionHistory,historyCount,latestActionType,canRetry,latestActionLabel,historyTimeline,undoLastAction,redoLastAction,undoCount,redoCount,travelTo,canUndo,
+                    canRedo,}=useProduct();
+                let additem=async()=>{
+                    let result=await add_item();
+                    handleMessage(result);
+                };
+                let updateItem=()=>{
+                    let result=update_item();
+                    handleMessage(result);
+                };
+                let cancelEdit=()=>{
+                    let result=cancelEditItem();
+                    handleMessage(result);
+                };
+                let undoUpdateItem=()=>{
+                    let result = undoLastAction();
+                    handleMessage(result);
+                };
+
+                let redoLastActionItem=()=>{
+                    let result=redoLastAction();
+                    handleMessage(result);
+                };
+                return{
+                    canUndo,
+                    canRedo,
+                    redoCount,
+                    undoCount,
+                    historyTimeline,
+                    latestActionLabel,
+                    canRetry,
+                    editingItem,
+                    actionHistory,
+                    historyCount,
+                    latestActionType,
+                    lastAction,
+                    isLoading,
+                    errorMessage,
+                    name,
+                    price,
+                    image,
+                    cancelEdit,
+                    additem,
+                    updateItem,
+                    retryLastAction:retry_last_action,
+                    undoUpdateItem,
+                    undoLastAction,
+                    redoLastActionItem,
+                    travelTo
+                }
+            }
+        }
+
+        let product={
+            template:"#product",
+            components:{card_product},
+            setup()
+            {
+                let {products,productCount,totalPrice}=useProduct();
+                return{
+                    products,
+                    productCount,
+                    totalPrice,
+                }
+            }
+        };
+
+        let cart={
+            template:"#cart",
+            setup()
+            {
+                let {cart,total,updateQty,removeItem,}=useCart();
+                let {handleMessage}=useMessageHandler();
+                let target=inject("target");
+                let remove=(id)=>{
+                    let result=removeItem(id);
+                    if(result)
+                        handleMessage(result);
+                };
+                return{
+                    target,
+                    cart,
+                    total,
+                    remove,
+                    updateQty,
+                }
+            }
+        }
+
+        let home={
+            template:"#home",
+            components:{card_pic},
+        };
+
+        let toast={
+            template:"#toast",
+            setup()
+            {
+                let {message}=useMessageHandler();
+                return{
+                    message,
+                }
+            }
+        }
+
+        let layout={
+            template:"#layout",
+            setup()
+            {
+                let option=inject("option");
+                return{
+                    option
+                }
+            }
+        }
+
+        let App={
+            template:"#App",
+            components:{layout,home,product,toast,cart,edit},
+            setup()
+            {
+                let target=ref("home");
+                let option=ref([
+                    {key:"header"},{key:"main"},{key:"footer"}
+                ]);
+
+                provide("target",target);
+                provide("option",option);
+
+                return{
+                    target
+                }
+            }
+        };
+        Vue.createApp(App).mount("#app");
+    </script>
+</body>
+</html>
